@@ -1,0 +1,33 @@
+# Caddy 配置：把 wss:// 反向代理到后端的 ws://。
+#
+# Caddy 会自动申请并续期 Let's Encrypt 证书 —— 不用手工碰 certbot。
+#
+# 为什么必须有这一层：客户端在正式版里**只能连 wss://**
+# （明文 ws:// 会被 Android 系统拦掉，见 app/src/debug/AndroidManifest.xml）。
+# 而 Node 进程本身只讲明文，TLS 就由这里终结。
+
+{$KIDSAI_DOMAIN} {
+	# WebSocket 升级。Caddy 的 reverse_proxy 默认就支持，
+	# 这两行是显式写出来，免得后来的人以为漏了。
+	@ws {
+		header Connection *Upgrade*
+		header Upgrade websocket
+	}
+	reverse_proxy @ws backend:8080
+
+	# 健康检查与指标接口，方便直接在浏览器里看
+	reverse_proxy /health backend:8080
+	reverse_proxy /metrics backend:8080
+	reverse_proxy /catalog backend:8080
+
+	# 其余路径一律 404：这个服务只有上面这几个入口，
+	# 放开成通用代理会让它变成一个开放的转发器。
+	respond 404
+
+	# 访问日志。**注意**：后端的日志里刻意不记用户内容（方案 §56），
+	# 这里也只记请求行，不记 body。
+	log {
+		output stdout
+		format console
+	}
+}

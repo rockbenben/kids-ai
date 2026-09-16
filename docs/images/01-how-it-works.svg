@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 300" width="1180" height="300" font-family="'Microsoft YaHei','PingFang SC','Hiragino Sans GB',sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9AA4B2"/>
+    </marker>
+  </defs>
+
+  <rect width="1180" height="300" fill="#FFFFFF"/>
+
+  <!-- 标题 -->
+  <text x="40" y="46" font-size="21" font-weight="700" fill="#1F2329">一句「恐龙有多大？」要走过五步</text>
+  <text x="40" y="74" font-size="15" fill="#6B7280">每一步都可能出问题，而用户看到的只有一个结果：没反应，或者答得不对。</text>
+
+  <!-- 五个盒子 -->
+  <g>
+    <!-- 1 -->
+    <rect x="40" y="110" width="192" height="112" rx="12" fill="#EFF6FF" stroke="#BFDBFE"/>
+    <text x="60" y="142" font-size="16" font-weight="700" fill="#1D4ED8">① 听</text>
+    <text x="60" y="170" font-size="13.5" fill="#374151">麦克风把声音</text>
+    <text x="60" y="190" font-size="13.5" fill="#374151">切成很小的片段</text>
+    <text x="60" y="210" font-size="12" fill="#9AA4B2">每片只有几十毫秒</text>
+
+    <!-- 2 -->
+    <rect x="262" y="110" width="192" height="112" rx="12" fill="#F5F3FF" stroke="#DDD6FE"/>
+    <text x="282" y="142" font-size="16" font-weight="700" fill="#6D28D9">② 判断说完了没</text>
+    <text x="282" y="170" font-size="13.5" fill="#374151">安静了就算说完？</text>
+    <text x="282" y="190" font-size="13.5" fill="#374151">这一句话，决定了</text>
+    <text x="282" y="210" font-size="12" fill="#9AA4B2">它会不会抢话</text>
+
+    <!-- 3 -->
+    <rect x="484" y="110" width="192" height="112" rx="12" fill="#ECFDF5" stroke="#A7F3D0"/>
+    <text x="504" y="142" font-size="16" font-weight="700" fill="#047857">③ 转成文字</text>
+    <text x="504" y="170" font-size="13.5" fill="#374151">「恐龙有多大」</text>
+    <text x="504" y="190" font-size="13.5" fill="#374151">这一步可以在手机上，</text>
+    <text x="504" y="210" font-size="12" fill="#9AA4B2">也可以传到云上</text>
+
+    <!-- 4 -->
+    <rect x="706" y="110" width="192" height="112" rx="12" fill="#FFF7ED" stroke="#FED7AA"/>
+    <text x="726" y="142" font-size="16" font-weight="700" fill="#C2410C">④ 想</text>
+    <text x="726" y="170" font-size="13.5" fill="#374151">把对话发给大模型，</text>
+    <text x="726" y="190" font-size="13.5" fill="#374151">拿回一句回答</text>
+    <text x="726" y="210" font-size="12" fill="#9AA4B2">这一步最慢</text>
+
+    <!-- 5 -->
+    <rect x="928" y="110" width="212" height="112" rx="12" fill="#FEF2F2" stroke="#FECACA"/>
+    <text x="948" y="142" font-size="16" font-weight="700" fill="#B91C1C">⑤ 说</text>
+    <text x="948" y="170" font-size="13.5" fill="#374151">把文字变成声音</text>
+    <text x="948" y="190" font-size="13.5" fill="#374151">边生成边播放</text>
+    <text x="948" y="210" font-size="12" fill="#9AA4B2">出声前的那段空白最难熬</text>
+
+    <!-- 箭头 -->
+    <line x1="234" y1="166" x2="258" y2="166" stroke="#9AA4B2" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="456" y1="166" x2="480" y2="166" stroke="#9AA4B2" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="678" y1="166" x2="702" y2="166" stroke="#9AA4B2" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="900" y1="166" x2="924" y2="166" stroke="#9AA4B2" stroke-width="2" marker-end="url(#ar)"/>
+  </g>
+
+  <text x="40" y="272" font-size="13.5" fill="#6B7280">这五步里，② 和 ⑤ 是「语音对话」独有的难题 —— 普通聊天机器人没有这两个问题。</text>
+</svg>

@@ -1,0 +1,17 @@
+# 不要把这些拷进镜像。
+#
+# 镜像里只需要 src/ 与依赖清单 —— 测试、脚本、文档都不该进去：
+# 它们会变大镜像，而且 test/ 里没有任何东西是运行期需要的。
+
+node_modules
+test
+scripts
+*.md
+.dockerignore
+Dockerfile
+docker-compose.yml
+Caddyfile
+.git
+.gitignore
+emulator-run.log
+*.log

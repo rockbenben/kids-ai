@@ -1,0 +1,23 @@
+# 统一换行符，避免 Windows / macOS 协作时整个文件被标记为改动。
+* text=auto eol=lf
+
+# Windows 批处理必须保持 CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 二进制文件不要做任何转换
+*.jar binary
+*.apk binary
+*.aab binary
+*.so binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.wav binary
+*.mp3 binary
+*.onnx binary
+
+# 生成物不要参与 diff / 语言统计
+gradlew linguist-generated=false
+gradle/wrapper/gradle-wrapper.jar binary

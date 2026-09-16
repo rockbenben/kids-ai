@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 610" width="1180" height="610" font-family="'Microsoft YaHei','PingFang SC','Hiragino Sans GB',sans-serif">
+  <rect width="1180" height="610" fill="#FFFFFF"/>
+
+  <text x="40" y="44" font-size="21" font-weight="700" fill="#1F2329">四条路：这些东西放在哪跑</text>
+  <text x="40" y="72" font-size="15" fill="#6B7280">都能跟 AI 说话，代价完全不一样 —— 花不花钱、要不要好机器、声音出不出设备。</text>
+
+  <!-- ================= ① 自己搭 ================= -->
+  <rect x="40" y="96" width="260" height="246" rx="14" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="62" y="128" font-size="16.5" font-weight="700" fill="#047857">① 自己搭整条链路</text>
+  <rect x="62" y="144" width="216" height="62" rx="10" fill="#FFFFFF" stroke="#A7F3D0"/>
+  <text x="170" y="168" font-size="12.5" fill="#047857" text-anchor="middle">设备 → 你的代码 → 设备</text>
+  <text x="170" y="192" font-size="12.5" fill="#047857" text-anchor="middle">五个环节全自己接</text>
+  <text x="62" y="232" font-size="12.5" fill="#374151">· 完全可控，想换哪环换哪环</text>
+  <text x="62" y="256" font-size="12.5" fill="#374151">· 不用按小时付钱</text>
+  <text x="62" y="280" font-size="12.5" fill="#374151">· 但每一环的坑都是你的</text>
+  <text x="62" y="316" font-size="12" fill="#047857">适合：想把每一步握在自己手里</text>
+
+  <!-- ================= ② 平台端到端 ================= -->
+  <rect x="320" y="96" width="260" height="246" rx="14" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="342" y="128" font-size="16.5" font-weight="700" fill="#1D4ED8">② 买平台的端到端模型</text>
+  <rect x="342" y="144" width="216" height="62" rx="10" fill="#FFFFFF" stroke="#BFDBFE"/>
+  <text x="450" y="168" font-size="12.5" fill="#1D4ED8" text-anchor="middle">设备 → 厂商 → 设备</text>
+  <text x="450" y="192" font-size="12.5" fill="#DC2626" text-anchor="middle">声音要传出去</text>
+  <text x="342" y="232" font-size="12.5" fill="#374151">· 效果最好，几乎不用调</text>
+  <text x="342" y="256" font-size="12.5" fill="#374151">· 按小时付费</text>
+  <text x="342" y="280" font-size="12.5" fill="#374151">· 用多久，花多久</text>
+  <text x="342" y="316" font-size="12" fill="#1D4ED8">适合：想马上能用、不想折腾</text>
+
+  <!-- ================= ③ 端侧全双工 ================= -->
+  <rect x="600" y="96" width="260" height="246" rx="14" fill="#F5F3FF" stroke="#DDD6FE"/>
+  <text x="622" y="128" font-size="16.5" font-weight="700" fill="#6D28D9">③ 全双工 + 端侧模型</text>
+  <rect x="622" y="144" width="216" height="62" rx="10" fill="#FFFFFF" stroke="#DDD6FE"/>
+  <text x="730" y="168" font-size="12.5" fill="#6D28D9" text-anchor="middle">设备（模型也在里面）</text>
+  <text x="730" y="192" font-size="12.5" fill="#047857" text-anchor="middle">声音一步都不出去</text>
+  <text x="622" y="232" font-size="12.5" fill="#374151">· 一次投入，之后只有电费</text>
+  <text x="622" y="256" font-size="12.5" fill="#374151">· 聊多久都不再多花钱</text>
+  <text x="622" y="280" font-size="12.5" fill="#374151">· 但要求机器显存够大</text>
+  <text x="622" y="316" font-size="12" fill="#6D28D9">适合：长期用，且机器够</text>
+
+  <!-- ================= ④ 现成免费产品 ================= -->
+  <rect x="880" y="96" width="260" height="246" rx="14" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="902" y="128" font-size="16.5" font-weight="700" fill="#92400E">④ 现成的免费产品</text>
+  <rect x="902" y="144" width="216" height="62" rx="10" fill="#FFFFFF" stroke="#FDE68A"/>
+  <text x="1010" y="168" font-size="12.5" fill="#92400E" text-anchor="middle">装个 App 直接用</text>
+  <text x="1010" y="192" font-size="12.5" fill="#DC2626" text-anchor="middle">声音要传出去</text>
+  <text x="902" y="232" font-size="12.5" fill="#374151">· 不花钱，不折腾</text>
+  <text x="902" y="256" font-size="12.5" fill="#374151">· 效果还比自己做的好</text>
+  <text x="902" y="280" font-size="12.5" fill="#374151">· 但没法变成自己的东西</text>
+  <text x="902" y="316" font-size="12" fill="#92400E">适合：偶尔用用</text>
+
+  <!-- ================= 对比表 ================= -->
+  <rect x="40" y="362" width="1100" height="226" rx="12" fill="#F9FAFB" stroke="#E5E7EB"/>
+  <text x="60" y="392" font-size="14" font-weight="700" fill="#1F2329">差别在哪</text>
+  <text x="400" y="392" font-size="13.5" font-weight="700" fill="#047857" text-anchor="middle">① 自己搭</text>
+  <text x="605" y="392" font-size="13.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">② 平台端到端</text>
+  <text x="810" y="392" font-size="13.5" font-weight="700" fill="#6D28D9" text-anchor="middle">③ 端侧全双工</text>
+  <text x="1015" y="392" font-size="13.5" font-weight="700" fill="#92400E" text-anchor="middle">④ 现成产品</text>
+  <line x1="60" y1="404" x2="1120" y2="404" stroke="#E5E7EB"/>
+
+  <text x="60" y="432" font-size="13.5" fill="#374151">成本</text>
+  <text x="400" y="432" font-size="13.5" fill="#6B7280" text-anchor="middle">看你接什么</text>
+  <text x="605" y="432" font-size="13.5" fill="#DC2626" text-anchor="middle">5～7 元/小时</text>
+  <text x="810" y="432" font-size="13.5" fill="#047857" text-anchor="middle">电费</text>
+  <text x="1015" y="432" font-size="13.5" fill="#047857" text-anchor="middle">0</text>
+
+  <text x="60" y="462" font-size="13.5" fill="#374151">本机要求</text>
+  <text x="400" y="462" font-size="13.5" fill="#6B7280" text-anchor="middle">低</text>
+  <text x="605" y="462" font-size="13.5" fill="#047857" text-anchor="middle">无</text>
+  <text x="810" y="462" font-size="13.5" fill="#DC2626" text-anchor="middle">高（显存 10 GB 以上）</text>
+  <text x="1015" y="462" font-size="13.5" fill="#047857" text-anchor="middle">无</text>
+
+  <text x="60" y="492" font-size="13.5" fill="#374151">声音出设备吗</text>
+  <text x="400" y="492" font-size="13.5" fill="#6B7280" text-anchor="middle">看你</text>
+  <text x="605" y="492" font-size="13.5" fill="#DC2626" text-anchor="middle">会</text>
+  <text x="810" y="492" font-size="13.5" fill="#047857" text-anchor="middle">不会</text>
+  <text x="1015" y="492" font-size="13.5" fill="#DC2626" text-anchor="middle">会</text>
+
+  <text x="60" y="522" font-size="13.5" fill="#374151">效果</text>
+  <text x="400" y="522" font-size="13.5" fill="#6B7280" text-anchor="middle">靠自己调</text>
+  <text x="605" y="522" font-size="13.5" fill="#047857" text-anchor="middle">最好</text>
+  <text x="810" y="522" font-size="13.5" fill="#047857" text-anchor="middle">好</text>
+  <text x="1015" y="522" font-size="13.5" fill="#047857" text-anchor="middle">最好</text>
+
+  <text x="60" y="552" font-size="13.5" fill="#374151">谁来维护</text>
+  <text x="400" y="552" font-size="13.5" fill="#DC2626" text-anchor="middle">你</text>
+  <text x="605" y="552" font-size="13.5" fill="#047857" text-anchor="middle">平台</text>
+  <text x="810" y="552" font-size="13.5" fill="#DC2626" text-anchor="middle">你 + 机器一直开着</text>
+  <text x="1015" y="552" font-size="13.5" fill="#047857" text-anchor="middle">没人</text>
+</svg>

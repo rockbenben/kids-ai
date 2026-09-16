@@ -1,0 +1,71 @@
+# 一键把后端跑在云服务器上，自动带 HTTPS。
+#
+# 客户端要连的是 `wss://`（明文 `ws://` 在正式版里会被 Android 系统拦掉，
+# 见 app/src/debug/AndroidManifest.xml 的说明），而 wss 需要 TLS 证书。
+# Caddy 会自动申请并续期 Let's Encrypt 证书 —— 这是最省事的一条路。
+#
+# ## 用法
+#
+# 1. 把域名解析到这台服务器（A 记录），比如 kids-api.example.com
+# 2. 在服务器上：
+#      export KIDSAI_DOMAIN=kids-api.example.com
+#      export ASR_PROVIDER=siliconflow ASR_API_KEY=sk-...
+#      export LLM_PROVIDER=deepseek LLM_API_KEY=sk-...
+#      docker compose up -d
+# 3. 确认后端是好的（**先确认这个，再怀疑客户端**）：
+#      curl https://$KIDSAI_DOMAIN/health
+#    返回里的 `degradations` 为空，说明所有供应商都配好了。
+# 4. 构建 APK 时注入：
+#      ./gradlew :app:assembleRelease -Pkidsai.serverUrl=wss://$KIDSAI_DOMAIN/ws
+#
+# ## 密钥只在这里
+#
+# 密钥通过环境变量传给容器，**不进镜像、不进 APK**（方案 §45）。
+# 生产环境建议换成 Docker secrets 或云厂商的密钥管理服务。
+#
+# ## 注意
+#
+# Caddy 需要 80 和 443 端口对外可达（Let's Encrypt 要用 80 做校验）。
+# 云厂商的安全组里要放行这两个端口。
+
+services:
+  backend:
+    build: .
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8080
+      # --- AI 供应商（密钥只在这里，绝不进客户端）---
+      ASR_PROVIDER: ${ASR_PROVIDER:-custom}
+      ASR_BASE_URL: ${ASR_BASE_URL:-}
+      ASR_API_KEY: ${ASR_API_KEY:-}
+      ASR_MODEL: ${ASR_MODEL:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-custom}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      TTS_API_KEY: ${TTS_API_KEY:-}
+      TTS_ENDPOINT: ${TTS_ENDPOINT:-}
+    # 不对外暴露端口 —— 只有 Caddy 能访问它。
+    # 直接暴露 8080 会让「有人绕过 TLS 用 ws:// 明文连」成为可能。
+    expose:
+      - "8080"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      KIDSAI_DOMAIN: ${KIDSAI_DOMAIN:?必须设置 KIDSAI_DOMAIN，例如 kids-api.example.com}
+    depends_on:
+      - backend
+
+volumes:
+  caddy_data:
+  caddy_config:

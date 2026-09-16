@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 400" width="1180" height="400" font-family="'Microsoft YaHei','PingFang SC','Hiragino Sans GB',sans-serif">
+  <defs>
+    <marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#DC2626"/>
+    </marker>
+  </defs>
+
+  <rect width="1180" height="400" fill="#FFFFFF"/>
+
+  <text x="40" y="44" font-size="21" font-weight="700" fill="#1F2329">「旁边一有杂音它就不说了」—— 真凶和时间无关，和门槛也无关</text>
+  <text x="40" y="72" font-size="15" fill="#6B7280">它发生在「AI 已经决定要回答」到「第一个字出声」之间那段空白里。</text>
+
+  <!-- 时间轴 -->
+  <line x1="80" y1="220" x2="1120" y2="220" stroke="#D1D5DB" stroke-width="2"/>
+
+  <!-- 阶段 1 -->
+  <rect x="80" y="150" width="200" height="54" rx="10" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="180" y="176" font-size="14" font-weight="700" fill="#1D4ED8" text-anchor="middle">AI 决定回答</text>
+  <text x="180" y="196" font-size="12" fill="#6B7280" text-anchor="middle">「恐龙有 30 米长哦」</text>
+
+  <!-- 阶段 2：危险窗口 -->
+  <rect x="300" y="150" width="440" height="54" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="520" y="176" font-size="14" font-weight="700" fill="#B91C1C" text-anchor="middle">这段空白里，系统以为「AI 没有说话」</text>
+  <text x="520" y="196" font-size="12" fill="#9CA3AF" text-anchor="middle">去云端把文字变成声音，几百毫秒到两秒</text>
+
+  <!-- 阶段 3 -->
+  <rect x="760" y="150" width="200" height="54" rx="10" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="860" y="176" font-size="14" font-weight="700" fill="#047857" text-anchor="middle">第一个字出声</text>
+  <text x="860" y="196" font-size="12" fill="#6B7280" text-anchor="middle">从这里起才是「AI 在说话」</text>
+
+  <!-- 危险窗口高亮 -->
+  <rect x="300" y="130" width="440" height="94" rx="12" fill="none" stroke="#DC2626" stroke-width="2" stroke-dasharray="6 4"/>
+
+  <!-- 杂音 -->
+  <line x1="440" y1="300" x2="440" y2="240" stroke="#DC2626" stroke-width="2" marker-end="url(#ar5)"/>
+  <rect x="360" y="304" width="164" height="34" rx="8" fill="#FEE2E2" stroke="#FCA5A5"/>
+  <text x="442" y="326" font-size="13" fill="#B91C1C" text-anchor="middle">0.1 秒的杂音</text>
+
+  <text x="620" y="270" font-size="14" fill="#B91C1C">↑ 平时「随便响一下」不算打断，但在这段窗口里，它足以把整句话取消掉</text>
+
+  <!-- 结论 -->
+  <rect x="80" y="348" width="1040" height="40" rx="10" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="100" y="374" font-size="14" fill="#92400E">所以真正要修的不是「把门槛调高」，而是让「AI 在说话」这个判断，从决定回答的那一刻就开始成立。</text>
+</svg>

@@ -1,0 +1,118 @@
+# 「声明了但没接线」的已知项
+#
+# 由 tools/scan-unwired.py --check 使用（CI 里有这一步）。
+#
+# 这个文件**不是**「允许列表」，是一份**欠账清单**。往里加东西之前先问：
+#
+#   ① 能不能接上它？          能 → 接上（这才是正解）
+#   ② 能不能删掉它？          能 → 删掉
+#   ③ 都不行 → 才加进来，并且**必须写清为什么留**
+#
+# ⚠️ 条目一旦过期（那东西被接上了）CI 也会失败 —— 因为没人会主动回来删它，
+#    而一个「什么都能过」的白名单等于没有白名单。删一行是几秒钟的事。
+#
+# 格式：<正斜杠相对路径>::<名称>
+
+# ---------------------------------------------------------------------------
+# TurnContext —— 设计残骸，刻意保留
+#
+# 它是 TurnDetector 早期设计里的「一帧的全部输入」，后来接口改成了有状态的
+# （信号逐个喂进去），于是这个数据类在 main 与测试里**都没有构造点**。
+#
+# 之所以不删：它的 10 个字段就是方案 §20 那张「七信号清单」的落地形态，
+# 而那张清单本身是需求。删掉这个类等于把需求从代码里抹掉，
+# 将来做 TurnDetector 时没人会知道该考虑哪些信号。
+#
+# 文件顶部的注释已经写明「**未实现、未接线**」。它逐条列出了方案 §20
+# 要求考虑的全部信号，同一张表也放在 TurnDetector 的接口注释里（带状态）。
+#
+# ⚠️ 这里原来写着「并把它承载的 5 条产品决策用测试钉住了
+# （见 SpeechClassifierRulesTest）」—— **那句话是错的**：
+# 那个测试测的是 classifier 包，与 TurnContext 无关；
+# 而 TurnContext 在测试里**一次都没有出现过**（已 grep 确认）。
+# 它承载的是「需求清单」，不是「被测试守着的决策」——
+# 需求的落地形态在 TurnDetector 的接口注释里，看那里更准。
+# ---------------------------------------------------------------------------
+app/src/main/java/io/github/rockbenben/kidsai/turn/TurnContext.kt::lastFinalText
+app/src/main/java/io/github/rockbenben/kidsai/turn/TurnContext.kt::recentPartialCount
+app/src/main/java/io/github/rockbenben/kidsai/turn/TurnContext.kt::averagePauseMs
+app/src/main/java/io/github/rockbenben/kidsai/turn/TurnContext.kt::noiseSuspected
+app/src/main/java/io/github/rockbenben/kidsai/turn/TurnContext.kt::obviouslyIncomplete
+app/src/main/java/io/github/rockbenben/kidsai/turn/TurnContext.kt::obviouslyComplete
+
+# ---------------------------------------------------------------------------
+# MessageType 里「只登记、客户端不处理」的四个协议事件
+#
+# 它们**由后端真的发出**（backend/src/protocol.js），保留它们是为了让
+# 「协议里有哪些事件」这件事在客户端有一份可查的登记。四者的原因写在
+# MessageType 的 KDoc 里（客户端有自己的状态机 / 自己发起的请求不需要回告）。
+#
+# 为什么不删：删掉之后，将来有人要给 SESSION_STOPPED 加处理时会先去找
+# 「有没有这个类型」，找不到就会自己造一个字符串常量 —— 于是协议定义
+# 分裂成两处。留着的成本是零。
+# ---------------------------------------------------------------------------
+app/src/main/java/io/github/rockbenben/kidsai/network/MessageProtocol.kt::SESSION_STOPPED
+app/src/main/java/io/github/rockbenben/kidsai/network/MessageProtocol.kt::SPEECH_STARTED
+app/src/main/java/io/github/rockbenben/kidsai/network/MessageProtocol.kt::AI_THINKING
+app/src/main/java/io/github/rockbenben/kidsai/network/MessageProtocol.kt::TTS_STARTED
+
+# ---------------------------------------------------------------------------
+# ⚠️ 这一条**不在基线里**（我一开始放错了，被 --check 的「过期」检查抓出来）：
+#
+#   MessageProtocol.kt::sessionStop
+#
+# 它属于报告里的第三组「main 里没人用，但测试在用」—— 门禁只守前两组
+# （完全没人用 / testTag 没人找），第三组是**给人看的信息**，不进基线。
+#
+# 原因：第三组里绝大多数是正常的（测试直接调的内部 API、纯函数、测试脚手架），
+# 把它们全塞进基线只会让基线变成一个几百行的噪声文件，那时它拦不住任何东西。
+#
+# 而 sessionStop 这个具体条目确实值得留意 —— 它的语义是
+# 「客户端不发 session.stop，只有测试在构造它」。已确认那不是缺口
+# （后端 socket close 会做同样的清理），理由写在它自己的 KDoc 里。
+# 每次跑不带 --check 的扫描时会看到它，人工过一眼即可。
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# ⚠️ 曾经有一条：classifier/SpeechClassifier.kt::classify
+#
+# 那一条已经**接上了**（2026-09-18），所以从这里删掉 —— 留着 CI 会失败，
+# 而这是刻意的：一个「什么都能过」的白名单等于没有白名单。
+#
+# 复盘一句话：它当时不是「暂时没用」，而是「实现还没写」。写完之后
+# 消费者是 ConversationEngineImpl.onTurnEnded（决定要不要调 LLM）。
+# 同一批接上的还有 ClassificationResult.canTriggerResponse 的判据 ——
+# 从白名单改成黑名单，理由见那个类的注释。
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# ⚠️ 曾经有一条：realtime/RealtimeProviderCatalog.kt 的 urlFor / needsCustomUrl
+#
+# 它们在这里待了**不到一小时**就删掉了 —— 设置页接上之后，消费者就有了
+# （`RealtimeSelection.url()` 与那一栏的「这家要自己填」提示）。
+#
+# 记一笔是因为它是个**正面例子**：加进欠账清单时写清了「接上之后必须删掉」，
+# 而门禁真的在接上之后报了「基线里过期」。留着的代价不是多两行，
+# 而是下一次真出现「声明了但没接线」时会被淹没在这条里。
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# ConversationEvent.NoiseDetected —— 方案 §9 登记过，但客户端**不会发它**
+#
+# 它是扫描器里「有人处理、有人测，但没有生产者」那一类的唯一一条。
+# 这一类最像活代码：reducer 里有一个 `is NoiseDetected -> state` 分支、
+# ConversationReducerTest 里有两条用例，于是扫描、lint、测试三关全过 ——
+# 而那条分支永远不会被执行。
+#
+# 为什么不接上：方案 §16 的判断已经在上游做完了。引擎在 `onTurnEnded` 里用
+# `SpeechClassifier` 认出「这不是在跟 AI 说话」之后，直接 dispatch
+# `AiResponseFinished` 回到监听 —— 状态机里没有一个「噪音」态可进，
+# 发这个事件只会是空转。
+#
+# 为什么不删：它属于方案 §9 那张事件清单的**登记**。删掉之后，将来有人要给
+# 噪音加状态时会先去找「有没有这个类型」，找不到就自己造一个字符串常量 ——
+# 于是协议定义分裂成两处。留着的成本是零。
+#
+# 同一类处理见上面 MessageType 那四个「只登记、客户端不处理」的协议事件。
+# ---------------------------------------------------------------------------
+app/src/main/java/io/github/rockbenben/kidsai/conversation/ConversationEvent.kt::NoiseDetected

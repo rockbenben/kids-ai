@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Debug 变体的 manifest 覆盖。
+
+    ## 为什么必须有这个文件
+
+    Android 从 API 28 起，`android:usesCleartextTraffic` **默认为 false** ——
+    也就是说 `ws://`（明文 WebSocket）会被系统直接拦掉，而报错只在 logcat 里：
+
+    ```text
+    CLEARTEXT communication to 192.168.2.14 not permitted by network security policy
+    ```
+
+    而我们的本地后端地址恰恰是 `ws://<局域网 IP>:8080/ws`。
+    后果是：App 装上去、界面一切正常、孩子说话屏幕上**一个字都不出现** ——
+    因为连接从一开始就被平台掐断了，而失败没有任何界面提示。
+
+    这个坑在 JVM 单元测试里抓不到：`OkHttpWebSocketClientTest` 用 MockWebServer
+    跑在 localhost 上，而**单元测试不经过 Android 的网络策略**。所以测试全绿、
+    真机上什么都不发生。
+
+    ## 为什么只在 debug 放开
+
+    明文连接可以被同网段的人抓到（孩子的语音、AI 的回复都在里面）。
+    所以：
+
+    - **debug** —— 放开，方便连局域网里的自建后端
+    - **release** —— 保持默认（禁止明文），只允许 `wss://`
+
+    release 侧还有两道配套的守卫，避免又变成「静默失败」：
+    1. 设置页对 `ws://` 直接报错，说明正式版必须用 `wss://`
+    2. 构建时如果注入的地址是 `ws://` 且是 release 包，会打出一段显眼的警告
+
+    如果要给局域网内部分发一个 release 包（明确接受风险），
+    把下面这行也加到 release 的 manifest 覆盖里即可。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:usesCleartextTraffic="true"
+        tools:targetApi="28" />
+
+</manifest>

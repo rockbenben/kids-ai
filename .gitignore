@@ -1,0 +1,64 @@
+# ---------------------------------------------------------------------------
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!gradle-wrapper.jar
+
+# Kotlin Gradle Plugin 的会话 / 编译缓存目录（会随构建生成）
+.kotlin/
+kotlin-js-store/
+
+# Android / IntelliJ / Android Studio
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+release/
+*.jks
+*.keystore
+keystore.properties
+
+.idea/
+*.iml
+*.hprof
+out/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 隐私红线：任何形式的密钥 / 音频样本 / 儿童语音数据都不允许入库
+.env
+.env.*
+*.pem
+secrets.properties
+app/src/main/assets/api_keys.properties
+
+# 开发用测试音频（方案 §60）体积大且可能包含真实儿童语音，默认不入库
+test/audio/
+app/src/main/assets/test_audio/
+
+# 运行期日志
+*.log
+logs/
+
+# 端侧语音识别模型（约 44MB）
+#
+# **不入库** —— 44MB 的二进制放进 git 会让每次 clone 都变慢，而且它随时可以
+# 重新下载。用 tools/fetch-vosk-model.sh 获取；缺失时构建会给出明确提示，
+# 而不是安静地产出一个没有本机识别的包。
+app/src/main/assets/vosk/*.zip
+
+# 发布产物归档（AAB / release APK / R8 mapping / native 符号表）
+# ⚠️ 不进仓库：体积大，而且它们是可重新构建的（mapping 除外，但每版只对应当次构建）
+release-artifacts/
+
+# 2026-09-21 那次 git gc 事故留下的残骸（只含 info/ 与 objects/，留作分析）
+.git-broken-*/

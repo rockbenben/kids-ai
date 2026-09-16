@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 470" width="1180" height="470" font-family="'Microsoft YaHei','PingFang SC','Hiragino Sans GB',sans-serif">
+  <defs>
+    <marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect width="1180" height="470" fill="#FFFFFF"/>
+
+  <text x="40" y="44" font-size="21" font-weight="700" fill="#1F2329">为什么它会抢话：差别只在「怎么判断说完了」</text>
+  <text x="40" y="72" font-size="15" fill="#6B7280">孩子说「我想说的是……那个恐龙」，中间停顿了 0.8 秒。两种做法，两种结果。</text>
+
+  <!-- ============ 做法 A ============ -->
+  <rect x="40" y="96" width="1100" height="164" rx="12" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="60" y="126" font-size="15" font-weight="700" fill="#B91C1C">做法 A：只要安静超过 0.8 秒，就算说完 ✗</text>
+
+  <!-- 时间轴 A -->
+  <line x1="140" y1="196" x2="1120" y2="196" stroke="#E5E7EB" stroke-width="2"/>
+  <!-- 语音块 -->
+  <rect x="140" y="168" width="300" height="40" rx="8" fill="#FCA5A5" stroke="#EF4444"/>
+  <text x="290" y="194" font-size="14" fill="#7F1D1D" text-anchor="middle">「我 想 说 的 是」</text>
+  <rect x="440" y="168" width="150" height="40" rx="8" fill="#FEE2E2" stroke="#FECACA" stroke-dasharray="5 4"/>
+  <text x="515" y="194" font-size="12.5" fill="#9CA3AF" text-anchor="middle">停顿 0.8 秒</text>
+  <rect x="590" y="168" width="280" height="40" rx="8" fill="#FCA5A5" stroke="#EF4444"/>
+  <text x="730" y="194" font-size="14" fill="#7F1D1D" text-anchor="middle">「那 个 恐 龙」</text>
+
+  <!-- 判定点 -->
+  <line x1="590" y1="150" x2="590" y2="230" stroke="#DC2626" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="600" y="146" font-size="13" font-weight="700" fill="#DC2626">这里判定「说完了」→ AI 开口</text>
+  <line x1="590" y1="238" x2="730" y2="238" stroke="#DC2626" stroke-width="2" marker-end="url(#ar4)"/>
+  <text x="660" y="256" font-size="12.5" fill="#B91C1C" text-anchor="middle">孩子被截断了</text>
+
+  <!-- ============ 做法 B ============ -->
+  <rect x="40" y="276" width="1100" height="164" rx="12" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="60" y="306" font-size="15" font-weight="700" fill="#047857">做法 B：安静只是「可能说完」，还要看这半句像不像说完了 ✓</text>
+
+  <!-- 时间轴 B -->
+  <line x1="140" y1="376" x2="1120" y2="376" stroke="#E5E7EB" stroke-width="2"/>
+  <rect x="140" y="348" width="300" height="40" rx="8" fill="#6EE7B7" stroke="#10B981"/>
+  <text x="290" y="374" font-size="14" fill="#064E3B" text-anchor="middle">「我 想 说 的 是」</text>
+  <rect x="440" y="348" width="150" height="40" rx="8" fill="#D1FAE5" stroke="#A7F3D0" stroke-dasharray="5 4"/>
+  <text x="515" y="374" font-size="12.5" fill="#6B7280" text-anchor="middle">停顿 0.8 秒</text>
+  <rect x="590" y="348" width="280" height="40" rx="8" fill="#6EE7B7" stroke="#10B981"/>
+  <text x="730" y="374" font-size="14" fill="#064E3B" text-anchor="middle">「那 个 恐 龙」</text>
+
+  <!-- 判定点 1：继续等 -->
+  <line x1="590" y1="330" x2="590" y2="410" stroke="#059669" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="600" y="326" font-size="13" font-weight="700" fill="#059669">以「是」结尾 → 明显没说完 → 继续等</text>
+
+  <!-- 判定点 2：真的说完 -->
+  <line x1="880" y1="330" x2="880" y2="410" stroke="#059669" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="890" y="326" font-size="13" font-weight="700" fill="#059669">这里才判定「说完了」→ AI 开口</text>
+  <line x1="880" y1="418" x2="1010" y2="418" stroke="#059669" stroke-width="2" marker-end="url(#arG)"/>
+
+  <text x="40" y="462" font-size="14" fill="#6B7280">代价是 AI 会多等不到一秒。收益是：孩子说完整句话，而不是被打断。</text>
+</svg>

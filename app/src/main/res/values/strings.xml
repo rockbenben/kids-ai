@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AI 小伙伴</string>
+
+    <!-- 首页 -->
+    <string name="home_title">AI 小伙伴</string>
+    <string name="home_waiting">正在等待你</string>
+    <string name="home_start_chat">开始聊天</string>
+    <string name="home_preparing_model">正在准备语音模型…
+第一次启动要解压一下，几秒就好</string>
+    <string name="home_settings">设置</string>
+
+    <!-- 对话页 -->
+    <string name="conversation_title">AI 小伙伴</string>
+    <string name="conversation_stop_chat">结束聊天</string>
+    <string name="conversation_hint_interruptible">你可以随时说话打断我</string>
+
+    <!-- 状态文案（方案 §50：只显示自然语言，不暴露技术状态） -->
+    <string name="state_idle">准备开始</string>
+    <string name="state_starting">正在准备麦克风……</string>
+    <string name="state_listening">正在听……</string>
+    <string name="state_child_speaking">我在听你说</string>
+    <string name="state_waiting_continuation">我还在听……</string>
+    <string name="state_thinking">我在想一想……</string>
+    <string name="state_preparing_response">马上就好……</string>
+    <string name="state_speaking">AI 正在说……</string>
+    <string name="state_error">出了一点小问题</string>
+
+    <!-- 权限页（方案 §48） -->
+    <string name="permission_title">欢迎来到 AI 小伙伴</string>
+    <string name="permission_rationale">为了能够听到你说话，需要使用麦克风。</string>
+    <string name="permission_primary_action">开始设置</string>
+    <string name="permission_denied">无法进行语音聊天。</string>
+    <string name="permission_retry">重新授权</string>
+    <string name="permission_open_settings">去系统设置里打开</string>
+
+    <!-- 设置页 -->
+    <string name="settings_title">设置</string>
+    <string name="settings_speech_rate">AI 说话速度</string>
+    <string name="settings_response_length">回复长度</string>
+    <string name="settings_wait_timeout">等待时间</string>    <!--
+        ⚠️ 这段文案 2026-09-18 改过。原来写的是「时间越长越不容易抢话」——
+        那句话把「防抢话靠等得久」当成了唯一手段，而真机反馈推翻了这个取舍：
+        「不要总是等着……希望跟豆包对话一样快」。
+        现在防抢话主要靠语义判定，所以文案要点出**两头各自的代价**。
+    -->
+    <string name="settings_wait_timeout_hint">你停下来之后，AI 等多久再认为你说完了。\n\n调小 → 回得快，像真人对话；说长句子时中途换气可能被当成说完。\n调大 → 更不容易被抢话，但每一轮都要多等这么久。\n\n（AI 还会看这句话说完了没有：明显没说完时会自动多等一会儿，与这个值无关。）</string>
+    <string name="settings_save_history">保存聊天记录</string>
+    <string name="settings_child_age">儿童年龄</string>
+    <string name="settings_debug_panel">显示调试面板</string>
+    <string name="settings_back">返回</string>
+
+    <!-- 通知 -->
+    <string name="notification_channel_name">聊天状态</string>
+    <string name="notification_channel_description">显示当前聊天状态，并可随时结束聊天</string>
+    <string name="notification_action_stop">结束聊天</string>
+
+    <!--
+        注意：面向用户的错误文案不在这里，而在 util/EngineError.kt 的 toUserMessage()。
+        原因是 ConversationReducer 必须是纯 Kotlin 函数（否则没法在 JVM 单元测试里
+        直接验证状态迁移）。等需要多语言时再统一迁移到资源文件。
+    -->
+    <!-- 对话记录（孩子 + AI 说过的话） -->
+    <string name="conversation_transcript_title">我们聊了什么</string>
+    <string name="conversation_transcript_empty">还没有开始说话</string>
+    <string name="conversation_speaker_child">小朋友</string>
+    <string name="conversation_speaker_ai">AI</string>
+    <string name="conversation_transcript_cleared">对话记录会在结束聊天后清空</string>
+    <string name="conversation_manual_interrupt">手动打断（调试用）</string>
+    <!-- TTS 引擎选择 -->
+    <string name="settings_tts_engine">语音合成引擎</string>
+    <string name="settings_tts_engine_hint">「只用本机」时语音完全不出设备，但音色会机械一些、也慢一些（要整段合成完才出声）。</string>
+    <!--
+        云端语音到底怎么走 —— 这句话以前是错的。
+
+        它原来写「云端语音需要自建后端。只填了 API Key 的话用的是本机语音」。
+        而下面已经加了「自带密钥直连厂商」那条路，那句话会让用户
+        明明能听到云端的声音、却以为自己没配好，跑去找后端地址。
+    -->
+    <string name="settings_tts_cloud_needs_backend">「自动」按这个顺序试：自建后端 → 你自己填了密钥的厂商 → 本机语音。两个云端都没配时用的是本机语音 —— 音色机械一些，但语音完全不出设备。</string>
+    <!-- 语音合成供应商 -->
+    <string name="settings_tts_provider">语音合成（AI 的声音）</string>
+    <string name="settings_tts_provider_hint">AI 说话用哪家的声音。默认跟着上面的「AI 供应商」走 —— 选同一家的话密钥不用重复填，两处共用。用云端的声音比本机自然得多，也快得多。</string>
+    <string name="settings_tts_key_saved">这家已经填过密钥</string>
+    <!--
+        ⚠️ 这句话原来写的是「在上面『AI 供应商』里选同一家并填上即可」——
+        因为那时这一栏**没有**密钥输入框。现在它自己那栏就能填了，
+        再让用户跑回上面去改，会把对话供应商也一起改掉。
+    -->
+    <string name="settings_tts_need_key">这家还没填密钥 —— 在下面的输入框里填上就能用（密钥按供应商共用，和对话选同一家时不用重复填）。在那之前 AI 用的是本机语音。</string>
+    <string name="settings_tts_advanced">高级：自定义合成地址与模型</string>
+    <string name="settings_tts_endpoint_label">语音合成接口地址</string>
+    <string name="settings_tts_model_label">语音合成模型名</string>
+    <string name="settings_tts_voice">音色（点一下就换，下次开始对话生效）</string>
+    <!--
+        音色名是各厂商自己的名字空间，换供应商后旧名字多半不适用。
+        不说的话，用户换完供应商会听到默认音色，或者干脆降级成本机音 ——
+        而他完全想不到原因在「音色」这一项上。
+    -->
+    <string name="settings_tts_voice_note">音色名是各厂商自己的，换供应商后要重新选一次。</string>
+    <!-- 降级提示 -->
+    <string name="conversation_degraded_title">当前有功能没在正常工作</string>
+    <!--
+        服务器地址。
+
+        ⚠️ 叫「自建后端地址」而不是「服务器地址」，是因为后者会和
+        「AI 供应商的接口地址」混起来 —— 那是两件完全不同的事：
+          · AI 供应商地址（api.deepseek.com 等）由**后端**按 LLM_PROVIDER /
+            ASR_PROVIDER 自动决定，App 完全不知道，也不需要填；
+          · 这里填的是**自建后端**的地址，App 靠它才能连上后端。
+        ⚠️ 这一栏填的是**自建后端**的地址 —— 但它**不是必需的**：
+        使用者自己填了 API Key 的话，App 就直连供应商，不需要任何后端。
+
+        （原来这里写着「App 从来不直连任何 AI 供应商」。
+         那是 BYO-key 加进来**之前**的说法，加进来之后就是假的 ——
+         而且它比旧版更糟：旧版只是含糊，这一版把假话说得更肯定。）
+    -->
+    <string name="settings_server_url">自建后端地址</string>
+    <!--
+        ⚠️ 这句话原来写的是「App 从来不直连 AI 供应商，它只连你的后端」。
+
+        那是 BYO-key（自带密钥直连）加进来**之前**的说法。加进来之后它是假的：
+        填了自己的密钥时，App 就是直连供应商的（对话、识别、语音三处都是），
+        只是密钥存在这台手机上而不是打进包里。
+
+        留着那句话的后果很具体：用户会以为必须搭一个后端才能用，
+        于是去折腾一件本来不需要做的事。
+    -->
+    <string name="settings_server_url_hint">可选。只有「不想让每个使用者自己填密钥」时才需要它 —— 上面填了自己的 API Key 的话，这里留空即可（那时 App 直连供应商，密钥只在这台手机上）。</string>
+
+    <!--
+        AI 供应商（用户自己填密钥的那条路）。
+
+        与「自建后端地址」的关系：两者**任一配好即可**。
+        填了自己的密钥 → 客户端直连供应商；否则 → 走自建后端。
+        两个都没有 → AI 不会开口，对话页会说明原因。
+    -->
+    <string name="settings_ai_provider">AI 供应商</string>
+    <!--
+        ⚠️ 这里必须点名「哪一家三件事都能干」。
+
+        真机反馈：「你选一下哪个 AI provider 适合用来提供这两项服务，我都想试一下」——
+        而三家目录里只有 SiliconFlow 同时出现在对话 / 识别 / 合成三处。
+        不说的话，用户得自己一个个试，而且试错了只会看到「这家还没填密钥」。
+    -->
+    <string name="settings_ai_provider_hint">选一家服务商，填上你自己的 API Key。密钥只保存在这台手机上（加密存储），不会上传、也不会打进安装包。
+
+一个密钥三处共用：对话、语音识别、语音合成都按供应商 id 取密钥。想一次配好三件事就选 SiliconFlow（硅基流动）—— 它是目录里唯一同时提供这三项的一家，中文也好。只想要最快的识别可以选 Groq（有免费额度，但它的语音合成不支持中文）。</string>
+    <string name="settings_ai_api_key">API Key</string>
+    <string name="settings_ai_api_key_saved">已保存</string>
+    <string name="settings_ai_api_key_missing">还没填</string>
+    <string name="settings_ai_api_key_placeholder">粘贴你的 API Key</string>
+    <string name="settings_ai_api_key_save">保存密钥</string>
+    <string name="settings_ai_api_key_clear">删除密钥</string>
+    <string name="settings_ai_api_key_get">去申请一个</string>
+    <string name="settings_ai_key_optional">这一项不需要密钥</string>
+    <!--
+        加密存储不可用（少数设备上 Keystore 被改过或重置）。
+
+        这一条**必须存在**：那种设备上 put() 直接返回、get() 永远返回 null，
+        用户看到的现象是「点了保存什么都没发生」，状态行一直停在「还没填」。
+        没有这句话的话，他会以为按钮坏了或者自己粘错了，反复重试。
+
+        文案里两件事缺一不可：
+        1. 原因（系统加密存储不可用）—— 否则用户会以为是自己操作错了
+        2. 出路（填自建后端地址，或语音识别改用本机）—— 只说坏了，
+           用户唯一的办法是卸载重装，而重装并不解决 Keystore 被重置的问题
+    -->
+    <string name="settings_ai_key_storage_unavailable">这台设备上存不下来</string>
+    <string name="settings_ai_key_storage_unavailable_hint">这台设备的系统加密存储不可用，API Key 存不下来 —— 填了也读不回来，所以「客户端直连供应商」这条路在这台设备上用不了。出路有两条：在下面填「自建后端地址」（密钥放在你自己的后端上，手机不需要存）；语音识别改用「本机识别」（它不需要密钥）。</string>
+    <string name="settings_ai_advanced">高级：自定义接口地址与模型</string>
+    <string name="settings_ai_advanced_collapse">收起高级设置</string>
+    <string name="settings_ai_save">保存</string>
+    <string name="settings_ai_restore_defaults">恢复默认</string>
+    <string name="settings_ai_common_models">常用模型（点一下填进上面的框，再点「保存」）</string>
+    <string name="settings_ai_docs">接口文档</string>
+    <string name="settings_ai_customized">已自定义：上面用的不是默认地址或模型</string>
+    <string name="settings_ai_model_free_form">模型名会随厂商更新而变化。这里可以填任何值 —— 列表只是便利，不是限制。</string>
+    <string name="settings_ai_endpoint">接口地址</string>
+    <string name="settings_ai_model">模型名</string>
+    <string name="settings_ai_override_placeholder_default">留空则用默认值</string>
+    <string name="settings_ai_clear_all_keys">删除全部服务商的密钥</string>
+    <!-- 语音识别 -->
+    <string name="settings_asr_provider">语音识别</string>
+    <!--
+        这段话原来只说「密钥不用重复填」，**完全没提两者的取舍** ——
+        而默认值是「本机识别」。
+
+        真机反馈里最直接的一条抱怨就是「全部本地速度太慢了」，而用户
+        并不知道这个下拉框里就有一条云端的路（他一直以为 App 只有本机识别）。
+        这里必须写清：本机 = 离线/免费/更慢，云端 = 更快更准/要密钥/音频会上传。
+    -->
+    <string name="settings_asr_hint">把孩子的语音转成文字。默认是「本机识别」—— 离线、免费、音频不出设备，但慢一些，孩子吐字不清时也更容易识别错。\n\n嫌慢或识别不准就换成云端，常见的选择：Groq（有免费额度，最快）、SiliconFlow（中文好）、OpenAI。云端需要密钥 —— 选同一家服务商的话密钥不用重复填，两处共用。\n\n注意：换成云端之后，孩子的语音会上传上去。</string>
+    <string name="settings_asr_same_key">和上面同一家，密钥已共用</string>
+    <string name="settings_asr_need_key">这家还没填密钥 —— 在下面的输入框里填上就能用</string>
+    <string name="settings_asr_advanced">高级：自定义转写地址与模型</string>
+    <string name="settings_asr_endpoint_label">转写接口地址</string>
+    <string name="settings_asr_model_label">转写模型名</string>
+    <string name="settings_asr_device_note">完全离线：音频不出设备，不需要联网，也不需要密钥</string>
+    <string name="settings_asr_device_ready">本机模型已就绪</string>
+    <string name="settings_asr_device_installing">正在准备本机模型…</string>
+    <string name="settings_asr_device_missing">本机识别不可用（模型没装上，或者装上但加载不了）—— 孩子说的话识别不出来。可以在下面换一家云端供应商并填上密钥</string>
+    <string name="settings_asr_device_takes_effect_next">模型已就绪，下一次点「开始」就会用本机识别</string>
+    <string name="settings_ai_key_url_fallback">打不开浏览器，请手动访问：%1$s</string>
+
+    <!--
+        ⚠️ 实时语音那一栏的文案，重点是**把代价写在脸上**。
+
+        它与另外三条路不是并列而是替代：一条 WebSocket 同时干识别、对话、合成。
+        而代价是三条实打实的（贵一个量级 / 必须联网 / 语音持续上传）。
+        不写清楚的话，用户会以为「开个开关而已」，然后在账单和隐私上被惊到。
+    -->
+    <string name="settings_realtime_title">实时语音（可选）</string>
+    <string name="settings_realtime_hint">打开之后换成**实时语音**：不再走「识别 → 对话 → 合成」三步，而是一条连接同时做这三件事，回话会快很多（接近豆包那种感觉）。\n\n代价要说清楚：\n· 按音频时长计费，比原来贵一个量级\n· 必须联网，没有离线降级\n· 声音会持续上传给服务商（原来是一次一段）</string>
+    <string name="settings_realtime_on">已打开 —— 下一次开始对话生效</string>
+    <string name="settings_realtime_off">关闭（用「识别 → 对话 → 合成」那条路）</string>
+    <string name="settings_realtime_endpoint_label">连接地址</string>
+    <string name="settings_realtime_endpoint_required">这家要自己填：地址里带你的业务空间 ID，申请页上能看到</string>
+    <string name="settings_realtime_model_label">模型</string>
+    <string name="settings_realtime_voice_label">音色</string>
+    <string name="settings_realtime_voice_default">留空 = 用服务商默认音色</string>
+    <string name="settings_realtime_need_url">还差连接地址 —— 在上面那一栏填上</string>
+    <string name="settings_realtime_need_key">还差密钥 —— 在下面填上</string>
+    <string name="settings_realtime_ready">已就绪 —— 下一次开始对话就用它</string>
+</resources>

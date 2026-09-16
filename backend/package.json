@@ -1,0 +1,19 @@
+{
+  "name": "kids-ai-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "儿童 AI 语音聊天的参考 Backend（方案 §107）。客户端只连这里，供应商密钥只留在这里。",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/*.test.js",
+    "smoke": "node scripts/smoke.js",
+    "verify:asr": "node scripts/verify-asr.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

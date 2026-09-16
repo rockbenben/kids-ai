@@ -1,0 +1,221 @@
+# CI：每次 push / PR 都构建、测试、lint。
+#
+# 为什么需要它：
+#   Android 项目的「构建坏了」如果只在发版那天才暴露，平时就是零信号。
+#   PR 级工作流把反馈提前到几分钟内。
+#
+# 覆盖三件事：
+#   android  构建 debug + release、跑单元测试、跑 lint
+#   backend  参考 Backend 的协议与编排测试
+#
+# 说明：**真机验收（方案 §110）不在 CI 范围内** —— 它需要真实麦克风，
+# 模拟器给不了。CI 只能保证「代码没坏」，不能保证「体验对」。
+
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+# 同一分支的新推送取消旧的运行，避免排队堆积
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android 构建 / 测试 / lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7.0.1
+
+      - name: 安装 JDK 21
+        uses: actions/setup-java@v6.0.1
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # 顺带校验 gradle-wrapper.jar 的校验和，防止 wrapper 被替换
+      - name: 配置 Gradle（带缓存）
+        uses: gradle/actions/setup-gradle@v6.3.0
+
+      # Compose 界面测试跑在 JVM 上（Robolectric），而 Robolectric 会在首次运行时
+      # 下载 android-all-instrumented jar（约 100MB）。setup-gradle 缓存的是
+      # Gradle 自己的目录，**不包含**这一份 —— 不单独缓存的话每次 CI 都要重新下。
+      # 端侧识别模型（44MB）**不入库**，CI 里要自己取。
+      # 不取也能构建成功，只是产出的 APK 没有本机识别 —— 而 CI 的职责
+      # 恰恰是「产出的包和本地一致」，所以这一步不能省。
+      - name: 缓存端侧识别模型
+        id: vosk-cache
+        uses: actions/cache@v4
+        with:
+          path: app/src/main/assets/vosk
+          key: vosk-small-cn-0.22
+
+      - name: 获取端侧识别模型
+        if: steps.vosk-cache.outputs.cache-hit != 'true'
+        run: ./tools/fetch-vosk-model.sh
+
+      - name: 缓存 Robolectric 的 android-all jar
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-${{ runner.os }}-
+
+      # AGP 9 需要 compileSdk 37，而 GitHub 的 runner 上不一定预装了它。
+      # 不显式装的话，构建会在「找不到平台」这一步挂掉，
+      # 而错误信息不会告诉你要装 SDK 组件。
+      #
+      # 注意平台名是 android-37.0（带小版本），不是 android-37。
+      - name: 安装所需的 SDK 平台
+        run: |
+          SDKMANAGER="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          yes | "$SDKMANAGER" "platforms;android-37.0" "build-tools;37.0.0" > /dev/null 2>&1 || true
+          ls "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/platforms"
+
+      # 机械扫描「声明了但没接线」—— 这个项目最反复出现的 bug 类型。
+      #
+      # 为什么值得单独一步：这类问题**编译器不报、运行时不报、lint 也抓不到**
+      # （`UnusedResources` 只覆盖字符串资源）。参数在、常量在、字符串在、
+      # import 在、降级分支在 —— 唯独没人用，只在用户侧表现为「没反应」。
+      #
+      # ⚠️ 刻意放在构建**之前**：这一步不依赖任何构建产物（只读源码），
+      # 放在后面等于让一个 10 秒就能得出的结论白等几分钟的构建。
+      #
+      # 已知且有意保留的项记在 tools/unwired-baseline.txt 里，只拦**新增**。
+      # 基线里过期的条目同样会让这一步失败 —— 否则那个文件会慢慢变成
+      # 一个「什么都能过」的白名单，那时它就再也拦不住任何东西了。
+      - name: 检查有没有「声明了但没接线」的新增项
+        run: python3 tools/scan-unwired.py --check
+
+      # 测试里的「收集集合」必须是并发安全的（CopyOnWriteArrayList）。
+      #
+      # 这类缺陷**不是逻辑错，是随机红** —— 它取决于协程调度，
+      # 本地跑十次可能只红一次，而 CI 上会红在别人头上，
+      # 于是「这个测试是 flaky 的」变成共识，**整条流水线的信号就被稀释了**。
+      #
+      # 实测：`DefaultTtsEngineTest` 里五处 `mutableListOf` 收集播放事件，
+      # 在一次与它无关的改动之后报 `ConcurrentModificationException`；
+      # 一查全仓库还有 16 处同款 —— 这条规矩早写在记忆里了，
+      # 但「写在记忆里」不等于「有人守着」。
+      #
+      # 同样只读源码，所以也放在构建之前。
+      # 文档里反引号引用的东西（文件路径 / 测试类名 / 用例名 / 命令）必须真的存在。
+      #
+      # 它们是**声称**：声称那个文件在、那条用例在、那个脚本能跑。
+      # 而文件会被改名、用例会被重写、脚本会被合并 —— 改的时候没人会回来改文档。
+      # 这类腐坏不报错、不抛异常，只是让照着做的人失败，
+      # 或者更糟：以为某条约束「有测试守着」，而那条测试早就不叫这个名字了。
+      #
+      # 与 check-dod-claims.py **各管一半**：那边核「用例数」，这边核「用例名」。
+      #
+      # 同样只读源码，所以也放在构建之前。
+      # 配图的 SVG 源文件里不能残留 Markdown 的 `**` ——
+      # **SVG 里的文字不走 Markdown**，`**加粗**` 会原样显示成两个星号。
+      # 这个错误人眼很容易漏（图能出来，只是多两个星号，不盯着看发现不了）。
+      #
+      # ⚠️ 只跑 `--check`（只读 SVG 文本，不需要浏览器）；
+      # 真正渲染 PNG 的那一步要 Chrome/Edge，不进 CI。
+      - name: 检查配图的 SVG 是否干净
+        run: python3 tools/render-images.py --check
+
+      - name: 检查文档里的引用是否还有效
+        run: python3 tools/check-doc-references.py --check
+
+      - name: 检查测试里的收集集合是否并发安全
+        run: python3 tools/check-test-collections.py --check
+
+      # `docs/DEFINITION-OF-DONE.md` 里的「`XxxTest` N 个」与头条总计
+      # 是**手写**的 —— 测试加了用例、改了名，没有任何东西会提醒回来改它。
+      # 实测：27 处声称里 7 处是错的，而头条那一行写着「493 + 105」实际是「812 + 111」。
+      #
+      # 同样只读源码，所以也放在构建之前。
+      - name: 检查完成度文档里的用例数是否过期
+        run: python3 tools/check-dod-claims.py
+
+      # 与本地验证用的是同一组任务，顺序也一致。
+      # assembleRelease 也在这里跑：Release 走的是另一条代码路径
+      # （BuildConfig.DEBUG=false、R8、资源压缩），只验 debug 等于没验。
+      #
+      # testDebugUnitTest 里包含 **Compose 界面测试**（Robolectric，跑在 JVM 上）。
+      # 这一点很关键：instrumented 测试需要模拟器，CI 上跑不了，
+      # 于是「控件声明了但没渲染」这类 bug 就没有任何机械检测手段 ——
+      # 实测漏掉过设置页的服务器地址输入框。
+      - name: 构建 APK + 单元测试 + lint
+        run: |
+          ./gradlew :app:assembleDebug \
+                    :app:assembleRelease \
+                    :app:assembleDebugAndroidTest \
+                    :app:testDebugUnitTest \
+                    :app:lintDebug \
+                    --stacktrace
+
+      # ⚠️ **单独一步**，不能和上面的 assemble 合并 ——
+      # `splits.abi` 是按**整个调用**判断的（见 app/build.gradle.kts 里那段说明）：
+      # 一旦命令行里出现 `bundle`，ABI 拆分就会关掉，于是 assembleRelease
+      # 会产出一个 85.8MB 的 universal APK，而且**不会报错**。
+      #
+      # 为什么 CI 必须构建 AAB：上架要的就是 AAB，而「ABI 拆分与 AAB 冲突」
+      # 这个构建失败**一直没被发现，直到发布那天才撞上** ——
+      # 因为在这之前 CI 从来没跑过 bundleRelease。
+      - name: 构建 AAB（Play 要的形态）
+        run: ./gradlew :app:bundleRelease --stacktrace
+
+      # README 里那张「测试清单」是**生成**出来的（tools/test-inventory.py）。
+      #
+      # 这一步保证它不会过期：加了测试却忘了重跑脚本 → CI 直接失败。
+      #
+      # 为什么值得单独一步：那张表手写过，于是它飘了 —— 写着「合计 367 个用例」
+      # 而实际是 697，还漏掉了 25 个测试类。数字靠人记，就一定会停在
+      # 「最后一次有人想起来」的时刻。而一张看起来权威的错表，
+      # 会让人对**其他**文档也失去信任。
+      #
+      # ⚠️ 这一步必须在构建**之后**：它读的是 app/build/test-results/。
+      - name: 检查 README 的测试清单是否过期
+        run: python3 tools/test-inventory.py --check
+
+      - name: 上传测试与 lint 报告
+        if: always()
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: android-reports
+          if-no-files-found: ignore
+          path: |
+            app/build/reports/tests/
+            app/build/reports/lint-results-debug.html
+
+  backend:
+    name: 参考 Backend 测试
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7.0.1
+
+      - name: 安装 Node 22
+        uses: actions/setup-node@v7.0.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      # npm ci 而不是 npm install：它会校验 lock 文件与 package.json 一致，
+      # 不一致就失败。这条在本地很容易被普通 install 掩盖过去。
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 跑测试
+        run: npm test
+
+      # 单元测试里的 fetch 是被替换掉的，测不出「真的把音频发对了」。
+      # 这一步起一个本地假转写接口，端到端验证真实 ASR 这条路，
+      # 并解析上传的 WAV 头核对采样率 —— 不需要任何密钥，也不联网。
+      - name: 验证真实 ASR 路径
+        run: npm run verify:asr

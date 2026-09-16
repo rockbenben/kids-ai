@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 470" width="1180" height="470" font-family="'Microsoft YaHei','PingFang SC','Hiragino Sans GB',sans-serif">
+  <defs>
+    <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9AA4B2"/>
+    </marker>
+  </defs>
+
+  <rect width="1180" height="470" fill="#FFFFFF"/>
+
+  <text x="40" y="44" font-size="21" font-weight="700" fill="#1F2329">同一个现象，四种完全不同的原因</text>
+  <text x="40" y="72" font-size="15" fill="#6B7280">用户看到的只有一句话。而这四种原因，要改的地方、要找的人，全都不一样。</text>
+
+  <!-- 现象 -->
+  <rect x="380" y="98" width="420" height="76" rx="14" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.5"/>
+  <text x="590" y="130" font-size="17" font-weight="700" fill="#B91C1C" text-anchor="middle">孩子说了话 → 手机没有任何反应</text>
+  <text x="590" y="156" font-size="13" fill="#9AA4B2" text-anchor="middle">界面上四种情况长得一模一样</text>
+
+  <!-- 分叉线 -->
+  <line x1="590" y1="174" x2="590" y2="204" stroke="#9AA4B2" stroke-width="2"/>
+  <line x1="150" y1="204" x2="1030" y2="204" stroke="#9AA4B2" stroke-width="2"/>
+  <line x1="150" y1="204" x2="150" y2="232" stroke="#9AA4B2" stroke-width="2" marker-end="url(#ar3)"/>
+  <line x1="443" y1="204" x2="443" y2="232" stroke="#9AA4B2" stroke-width="2" marker-end="url(#ar3)"/>
+  <line x1="737" y1="204" x2="737" y2="232" stroke="#9AA4B2" stroke-width="2" marker-end="url(#ar3)"/>
+  <line x1="1030" y1="204" x2="1030" y2="232" stroke="#9AA4B2" stroke-width="2" marker-end="url(#ar3)"/>
+
+  <!-- 四个原因 -->
+  <g>
+    <!-- 1 -->
+    <rect x="40" y="236" width="220" height="150" rx="12" fill="#EFF6FF" stroke="#BFDBFE"/>
+    <text x="60" y="266" font-size="15" font-weight="700" fill="#1D4ED8">① 没填「密钥」</text>
+    <text x="60" y="294" font-size="13" fill="#374151">用云上的 AI 需要一串</text>
+    <text x="60" y="314" font-size="13" fill="#374151">密钥，没填或填错一位</text>
+    <text x="60" y="334" font-size="13" fill="#374151">它就完全不能用</text>
+    <line x1="60" y1="350" x2="240" y2="350" stroke="#BFDBFE"/>
+    <text x="60" y="372" font-size="12.5" fill="#6B7280">该去：设置里的「AI 供应商」</text>
+
+    <!-- 2 -->
+    <rect x="333" y="236" width="220" height="150" rx="12" fill="#ECFDF5" stroke="#A7F3D0"/>
+    <text x="353" y="266" font-size="15" font-weight="700" fill="#047857">② 离线模型没装好</text>
+    <text x="353" y="294" font-size="13" fill="#374151">选了「全在手机里」这条路，</text>
+    <text x="353" y="314" font-size="13" fill="#374151">而模型文件没解压对 ——</text>
+    <text x="353" y="334" font-size="13" fill="#374151">一个字都识别不出来</text>
+    <line x1="353" y1="350" x2="533" y2="350" stroke="#A7F3D0"/>
+    <text x="353" y="372" font-size="12.5" fill="#6B7280">该去：设置里的「语音识别」</text>
+
+    <!-- 3 -->
+    <rect x="627" y="236" width="220" height="150" rx="12" fill="#F5F3FF" stroke="#DDD6FE"/>
+    <text x="647" y="266" font-size="15" font-weight="700" fill="#6D28D9">③ 自己搭的服务器没起来</text>
+    <text x="647" y="294" font-size="13" fill="#374151">地址填错了，或者</text>
+    <text x="647" y="314" font-size="13" fill="#374151">那台机器根本关着</text>
+    <text x="647" y="334" font-size="13" fill="#374151">（这是最容易被忘的）</text>
+    <line x1="647" y1="350" x2="827" y2="350" stroke="#DDD6FE"/>
+    <text x="647" y="372" font-size="12.5" fill="#6B7280">该去：设置里的「后端地址」</text>
+
+    <!-- 4 -->
+    <rect x="920" y="236" width="220" height="150" rx="12" fill="#FFF7ED" stroke="#FED7AA"/>
+    <text x="940" y="266" font-size="15" font-weight="700" fill="#C2410C">④ 麦克风被抢走了</text>
+    <text x="940" y="294" font-size="13" fill="#374151">来电话了、别的应用</text>
+    <text x="940" y="314" font-size="13" fill="#374151">在用麦克风 —— 系统</text>
+    <text x="940" y="334" font-size="13" fill="#374151">把它拿走了</text>
+    <line x1="940" y1="350" x2="1120" y2="350" stroke="#FED7AA"/>
+    <text x="940" y="372" font-size="12.5" fill="#6B7280">该去：重新开始对话</text>
+  </g>
+
+  <rect x="40" y="406" width="1100" height="44" rx="10" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="60" y="434" font-size="14" fill="#92400E">做这类应用，很大一部分工作不是「让它能工作」，而是让它坏掉的时候，能说出自己坏在哪。</text>
+</svg>
