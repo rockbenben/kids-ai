@@ -5,6 +5,9 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.rockbenben.kidsai.testutil.awaitUntil
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -44,7 +47,7 @@ import org.robolectric.shadows.ShadowAudioRecord
  * ## 怎么在 JVM 上造出「读失败」
  *
  * `ShadowAudioRecord.setSource(...)` 可以注入一个读数据源 ——
- * 让它直接抛，就等于「麦克风被抢走」。这条路径以前没法测，现在能测了。
+ * 让它在测试确认已开始读之后返回 ERROR_DEAD_OBJECT，模拟麦克风中断。
  */
 @RunWith(AndroidJUnit4::class)
 class AudioRecordRecorderFailureTest {
@@ -53,8 +56,12 @@ class AudioRecordRecorderFailureTest {
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO)
     }
 
-    /** 让 `AudioRecord.read()` 直接抛 —— 模拟麦克风被别的应用抢走。 */
-    private fun makeReadFail() {
+    @Test
+    fun `读循环意外结束后，重新开始必须真的重开`() = runBlocking {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        grantRecordPermission(app)
+        val reads = AtomicInteger()
+        val allowFailure = Array(2) { CountDownLatch(1) }
         ShadowAudioRecord.setSource(
             object : ShadowAudioRecord.AudioRecordSource {
                 override fun readInByteArray(
@@ -62,42 +69,31 @@ class AudioRecordRecorderFailureTest {
                     offsetInBytes: Int,
                     sizeInBytes: Int,
                     nonBlocking: Boolean,
-                ): Int = throw IllegalStateException("模拟：麦克风被抢走")
+                ): Int {
+                    val attempt = reads.getAndIncrement()
+                    check(allowFailure[attempt].await(10, TimeUnit.SECONDS)) { "测试未放行第 ${attempt + 1} 次读" }
+                    return android.media.AudioRecord.ERROR_DEAD_OBJECT
+                }
             },
         )
-    }
-
-    @Test
-    fun `读循环意外结束后，重新开始必须真的重开`() = runBlocking {
-        val app = ApplicationProvider.getApplicationContext<Application>()
-        grantRecordPermission(app)
-        makeReadFail()
-
         val recorder = AudioRecordRecorder(app)
+        try {
+            repeat(2) { attempt ->
+                recorder.start()
+                awaitUntil(3_000) { reads.get() == attempt + 1 }
+                assertTrue("第 ${attempt + 1} 次必须真的在录", recorder.isRecording)
+                org.junit.Assert.assertNull("重开时不能保留上次的故障", recorder.failureReason.value)
 
-        recorder.start()
-        assertTrue("第一次必须真的开起来（否则这条用例什么都没验）", recorder.isRecording)
-
-        // 等它自己发现读失败
-        awaitUntil(3_000) { recorder.failureReason.value != null }
-        awaitUntil(3_000) { !recorder.isRecording }
-
-        // ① 重新开始**必须真的重开**。
-        //
-        // 原来这里会被 `audioRecord != null` 挡回去 —— 直接 return，
-        // 而调用方（引擎）看不出区别：它照样把状态推进到 Listening，
-        // 于是界面显示「在听」，而麦克风早就没了。
-        recorder.start()
-        assertTrue(
-            "重新开始之后必须真的在录 —— 否则界面会显示 Listening 而麦克风是死的",
-            recorder.isRecording,
-        )
-
-        // ② 而且新的这一次也真的会读（不是「对象建了但循环没跑」）
-        awaitUntil(3_000) { recorder.failureReason.value != null }
-        assertFalse(recorder.isRecording)
-
-        recorder.stop()
+                // 先确认本轮确实开始读，再让它失败，不依赖 CI 的线程调度顺序。
+                allowFailure[attempt].countDown()
+                awaitUntil(3_000) { recorder.failureReason.value?.contains("错误码") == true }
+                assertFalse("故障对外可见时，本轮必须已停止", recorder.isRecording)
+            }
+        } finally {
+            allowFailure.forEach { it.countDown() }
+            recorder.stop()
+            recorder.release()
+        }
     }
 
     @Test

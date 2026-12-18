@@ -329,6 +329,7 @@ class AudioRecordRecorder(
         )
         val buffer = ByteArray(maxOf(chunkBytes, deviceChunkBytes))
 
+        var failure: String? = null
         while (currentCoroutineContext().isActive) {
             val read = try {
                 record.read(buffer, 0, deviceChunkBytes)
@@ -339,9 +340,7 @@ class AudioRecordRecorder(
                 // `stop()` 会先 `record.stop()` 让阻塞中的 read 立刻返回，
                 // 那之后 read 完全可能返回错误码 —— 把它当成「麦克风坏了」
                 // 会让每次正常停止都报一次故障。
-                if (!stopping) {
-                    _failureReason.value = "读取音频时出错（${t::class.simpleName}: ${t.message}）"
-                }
+                failure = "读取音频时出错（${t::class.simpleName}: ${t.message}）"
                 break
             }
 
@@ -355,32 +354,23 @@ class AudioRecordRecorder(
                 audioBus.offer(chunk)
             } else if (read < 0) {
                 Logger.w(TAG) { "AudioRecord.read() returned error=$read, ending read loop" }
-                if (!stopping) {
-                    _failureReason.value = "读取音频返回错误码 $read"
-                }
+                failure = "读取音频返回错误码 $read"
                 break
             }
             // read == 0 表示本次没有数据，继续下一轮。
         }
 
-        // 循环无论怎么结束，都要如实反映「不再采集了」。
-        readLoopRunning = false
-        _inputLevel.value = 0f
+        mutex.withLock {
+            // stop() 可能已取走旧录音器，甚至已经打开了新的；旧协程不得清理新会话。
+            if (audioRecord !== record) return@withLock
 
-        // ⚠️ 读循环**意外**结束时，必须把 AudioRecord 放掉。
-        //
-        // 不放的后果有两个，都是真机上很难查的那种：
-        // ```text
-        // ① 麦克风一直被占着 —— 系统状态栏的麦克风指示灯不灭，
-        //    别的应用也可能拿不到（而本项目的红线之一就是
-        //    「不在后台偷偷占着麦克风」）
-        // ② `start()` 里的守卫（上面那条）看到的还是「非空」，
-        //    于是「重新开始对话」什么都没做 —— 而横幅上写的正是这句话
-        // ```
-        // 正常停止不会走到这里：`stop()` 自己会 release，
-        // 而 `stopping` 标志把「我们叫停的」和「真的坏了」分开。
-        if (!stopping) {
-            releaseRecordLocked()
+            readLoopRunning = false
+            _inputLevel.value = 0f
+            if (!stopping) {
+                releaseRecordLocked()
+                // 发布故障时旧录音器已释放，随后重开不会撞上旧协程的清理。
+                _failureReason.value = failure
+            }
         }
     }
 
