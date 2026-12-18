@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![365 开源计划 #040](https://img.shields.io/badge/365%20%E5%BC%80%E6%BA%90%E8%AE%A1%E5%88%92-%23040-1f6feb)](https://github.com/rockbenben/365opensource)
 
-[⬇ 下载 APK (v0.1.0)](https://github.com/rockbenben/365opensource/releases) · [📦 离线安装包](release-artifacts/0.1.0/) · [📖 开发文档](docs/README.md)
+[⬇ 下载 v0.1.0 APK 和离线语音识别模型](https://github.com/rockbenben/kids-ai/releases/tag/v0.1.0) · [📖 开发文档](docs/README.md)
 
 ![一句「恐龙有多大？」要走过五步](docs/images/01-how-it-works.png)
 
@@ -33,7 +33,7 @@
 
 ## 快速开始
 
-1. **下载安装**：从 [Releases](https://github.com/rockbenben/365opensource/releases) 或 [release-artifacts/0.1.0/](release-artifacts/0.1.0/) 下载对应架构安装包（现代手机通常选 `app-arm64-v8a-release.apk`）并安装。
+1. **下载安装**：从 [v0.1.0 Release](https://github.com/rockbenben/kids-ai/releases/tag/v0.1.0) 下载 `app-arm64-v8a-release.apk` 并安装。公开预编译 APK 仅有 ARM64；其他架构请参照下方开发构建说明。
 2. **首次准备**：打开应用并授予麦克风权限；应用会自动初始化端侧离线识别模型，顶部显示就绪后即可使用。
 3. **开始对话**：进入「设置 → AI 供应商」填入你使用的 API Key（如 DeepSeek 或 OpenAI），回到主界面点击「开始聊天」即可自然畅聊。
 
